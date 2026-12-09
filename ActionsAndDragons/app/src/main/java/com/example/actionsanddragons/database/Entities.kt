@@ -2,51 +2,56 @@ package com.example.actionsanddragons.database
 
 import androidx.room.*
 
-//enum class Size {
-//    TINY,
-//    SMALL,
-//    MEDIUM,
-//    LARGE
-//
-//}
-//
-//enum class Species {
-//    HUMAN,
-//    ELF,
-//    GNOME
-//}
-//
-//enum class ActionType {
-//    ACTION,
-//    BONUS_ACTION,
-//    FREE_ACTION,
-//    REACTION
-//}
-//
-//enum class MagicSchool {
-//    ABJURATION,
-//    CONJURATION,
-//    DIVINATION,
-//    ENCHANTMENT,
-//    EVOCATION,
-//    ILLUSION,
-//    NECROMANCY,
-//    TRANSMUTATION
-//
-//}
+enum class Size(val id: Int) {
+    TINY(0),
+    SMALL(1),
+    MEDIUM(2),
+    LARGE(3)
 
-@Entity
-data class Species(
-    @PrimaryKey(autoGenerate = true) val speciesID: Int,
-    val name: String
-)
+}
+
+enum class Species(val id: Int) {
+    HUMAN(0),
+    ELF(1),
+    GNOME(2)
+}
+
+enum class ActionType(val id: Int) {
+    ACTION(0),
+    BONUS_ACTION(1),
+    FREE_ACTION(2),
+    REACTION(3)
+}
+
+enum class MagicSchool(val id: Int) {
+    ABJURATION(0),
+    CONJURATION(1),
+    DIVINATION(2),
+    ENCHANTMENT(3),
+    EVOCATION(4),
+    ILLUSION(5),
+    NECROMANCY(6),
+    TRANSMUTATION(7)
+}
+
+enum class SkillProficiency(val id: Int, val sign: String){
+    NONE(0, "-"),
+    PROFICIENT(1, "B"),
+    EXPERTISE(2, "E")
+}
+
+//@Entity
+//data class Species(
+//    @PrimaryKey(autoGenerate = true) val speciesID: Int,
+//    val name: String
+//)
 
 
-@Entity
-data class Size(
-    @PrimaryKey(autoGenerate = true) val sizeID: Int,
-    val size: String
-)
+//@Entity
+//data class Size(
+//    @PrimaryKey(autoGenerate = true) val sizeID: Int,
+//    val size: String
+//)
 
 
 @Entity
@@ -81,34 +86,34 @@ data class StatusEffect(
 )
 
 
-@Entity
-data class ActionType(
-    @PrimaryKey(autoGenerate = true) val actionTypeID: Int,
-    val type: String
-)
+//@Entity
+//data class ActionType(
+//    @PrimaryKey(autoGenerate = true) val actionTypeID: Int,
+//    val type: String
+//)
 
-@Entity
-data class MagicSchool(
-    @PrimaryKey(autoGenerate = true) val magicSchoolID: Int,
-    val name: String
-)
+//@Entity
+//data class MagicSchool(
+//    @PrimaryKey(autoGenerate = true) val magicSchoolID: Int,
+//    val name: String
+//)
 
 @Entity(
-    foreignKeys = [
-        ForeignKey(
-            entity = ActionType::class,
-            parentColumns = ["actionTypeID"],
-            childColumns = ["actionTypeID"],
-            onDelete = ForeignKey.RESTRICT
-        )
-    ]
+//    foreignKeys = [
+//        ForeignKey(
+//            entity = ActionType::class,
+//            parentColumns = ["actionTypeID"],
+//            childColumns = ["actionTypeID"],
+//            onDelete = ForeignKey.RESTRICT
+//        )
+//    ]
 )
 data class Feature(
     @PrimaryKey(autoGenerate = true) val featureID: Int,
     val name: String,
     val isPassive: Boolean,
     val isActive: Boolean,
-    val actionTypeID: Int,
+    val actionType: ActionType,
     val description: String?,
     val duration: Int?,
     val instructions: String?
@@ -125,33 +130,33 @@ data class Item(
 )
 
 @Entity(
-    foreignKeys = [
-        ForeignKey(
-            entity = MagicSchool::class,
-            parentColumns = ["magicSchoolID"],
-            childColumns = ["magicSchoolID"],
-            onDelete = ForeignKey.RESTRICT
-        ),
-        ForeignKey(
-            entity = ActionType::class,
-            parentColumns = ["actionTypeID"],
-            childColumns = ["actionTypeID"],
-            onDelete = ForeignKey.RESTRICT
-        )
-    ]
+//    foreignKeys = [
+//        ForeignKey(
+//            entity = MagicSchool::class,
+//            parentColumns = ["magicSchoolID"],
+//            childColumns = ["magicSchoolID"],
+//            onDelete = ForeignKey.RESTRICT
+//        ),
+//        ForeignKey(
+//            entity = ActionType::class,
+//            parentColumns = ["actionTypeID"],
+//            childColumns = ["actionTypeID"],
+//            onDelete = ForeignKey.RESTRICT
+//        )
+//    ]
 )
 data class Spell(
     @PrimaryKey(autoGenerate = true) val spellID: Int,
     val name: String,
     val level: Int,
-    val magicSchoolID: Int,
+    val magicSchool: MagicSchool,
     val verbalComponent: Boolean,
     val somaticComponent: Boolean,
     val isRitual: Boolean,
     val range: String,
     val description: String?,
     val higherSlotUsageDescription: String?,
-    val actionTypeID: Int?,
+    val actionType: ActionType?,
     val castTime: String?
 )
 
@@ -181,28 +186,28 @@ data class MaterialComponent(
 )
 
 @Entity(
-    foreignKeys = [
-        ForeignKey(
-            entity = Species::class,
-            parentColumns = ["speciesID"],
-            childColumns = ["speciesID"],
-            onDelete = ForeignKey.RESTRICT
-        ),
-        ForeignKey(
-            entity = Size::class,
-            parentColumns = ["sizeID"],
-            childColumns = ["sizeID"],
-            onDelete = ForeignKey.RESTRICT
-        )
-    ]
+//    foreignKeys = [
+//        ForeignKey(
+//            entity = Species::class,
+//            parentColumns = ["speciesID"],
+//            childColumns = ["speciesID"],
+//            onDelete = ForeignKey.RESTRICT
+//        ),
+//        ForeignKey(
+//            entity = Size::class,
+//            parentColumns = ["sizeID"],
+//            childColumns = ["sizeID"],
+//            onDelete = ForeignKey.RESTRICT
+//        )
+//    ]
 )
 data class PlayerCharacter(
     @PrimaryKey(autoGenerate = true) val playerCharacterID: Int,
     val name: String,
     val portrait: String?,
     val armorClass: Int,
-    val speciesID: Int,
-    val sizeID: Int,
+    val species: Species,
+    val size: Size,
     val speed: Int,
     val action: Boolean,
     val bonusAction: Boolean,
@@ -210,36 +215,40 @@ data class PlayerCharacter(
     val maxHealth: Int,
     val currentHealth: Int,
     val tempHealth: Int,
+
     val abilityScoreStrength: Int,
     val abilityScoreDexterity: Int,
     val abilityScoreConstitution: Int,
     val abilityScoreIntelligence: Int,
     val abilityScoreWisdom: Int,
     val abilityScoreCharisma: Int,
-    val skillAthletics: Int,
-    val skillAcrobatics: Int,
-    val skillSleightOfHand: Int,
-    val skillStealth: Int,
-    val skillArcana: Int,
-    val skillHistory: Int,
-    val skillInvestigation: Int,
-    val skillNature: Int,
-    val skillReligion: Int,
-    val skillAnimalHandling: Int,
-    val skillInsight: Int,
-    val skillMedicine: Int,
-    val skillPerception: Int,
-    val skillSurvival: Int,
-    val skillDeception: Int,
-    val skillIntimidation: Int,
-    val skillPerformance: Int,
-    val skillPersuasion: Int,
+
+    val skillAthletics: SkillProficiency,
+    val skillAcrobatics: SkillProficiency,
+    val skillSleightOfHand: SkillProficiency,
+    val skillStealth: SkillProficiency,
+    val skillArcana: SkillProficiency,
+    val skillHistory: SkillProficiency,
+    val skillInvestigation: SkillProficiency,
+    val skillNature: SkillProficiency,
+    val skillReligion: SkillProficiency,
+    val skillAnimalHandling: SkillProficiency,
+    val skillInsight: SkillProficiency,
+    val skillMedicine: SkillProficiency,
+    val skillPerception: SkillProficiency,
+    val skillSurvival: SkillProficiency,
+    val skillDeception: SkillProficiency,
+    val skillIntimidation: SkillProficiency,
+    val skillPerformance: SkillProficiency,
+    val skillPersuasion: SkillProficiency,
+    
     val savingThrowStrength: Boolean,
     val savingThrowDexterity: Boolean,
     val savingThrowConstitution: Boolean,
     val savingThrowIntelligence: Boolean,
     val savingThrowWisdom: Boolean,
     val savingThrowCharisma: Boolean,
+
     val maxSpellSlotOne: Int,
     val availableSpellSlotOne: Int,
     val maxSpellSlotTwo: Int,
@@ -268,7 +277,7 @@ data class PlayerCharacter(
             entity = PlayerCharacter::class,
             parentColumns = ["playerCharacterID"],
             childColumns = ["playerCharacterID"],
-            onDelete = ForeignKey.RESTRICT
+            onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
             entity = StatusEffect::class,
@@ -291,7 +300,7 @@ data class PlayerStatusEffects(
             entity = PlayerCharacter::class,
             parentColumns = ["playerCharacterID"],
             childColumns = ["playerCharacterID"],
-            onDelete = ForeignKey.RESTRICT
+            onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
             entity = CharacterClass::class,
@@ -345,7 +354,7 @@ data class KnownSpells(
             entity = PlayerCharacter::class,
             parentColumns = ["playerCharacterID"],
             childColumns = ["playerCharacterID"],
-            onDelete = ForeignKey.RESTRICT
+            onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
             entity = Item::class,
@@ -368,7 +377,7 @@ data class PlayerInventory(
             entity = PlayerCharacter::class,
             parentColumns = ["playerCharacterID"],
             childColumns = ["playerCharacterID"],
-            onDelete = ForeignKey.RESTRICT
+            onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
             entity = Feature::class,
