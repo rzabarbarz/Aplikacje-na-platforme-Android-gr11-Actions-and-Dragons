@@ -3,23 +3,24 @@ package com.example.actionsanddragons.database
 import androidx.room.TypeConverter
 
 class Converters {
+
     @TypeConverter
     fun toBool(value: Int?): Boolean {
-        return (value == 1)
+        return value == 1
     }
 
     @TypeConverter
     fun fromBool(value: Boolean?): Int? {
-        if (value == null){
-            return null
+        return when (value) {
+            null -> null
+            true -> 1
+            false -> 0
         }
-        return if(value) {1} else {0}
     }
-
 
     @TypeConverter
     fun toSize(value: Int): Size? {
-        return Size.entries.firstOrNull{it.id == value}
+        return Size.entries.firstOrNull { it.id == value }
     }
 
     @TypeConverter
@@ -29,7 +30,7 @@ class Converters {
 
     @TypeConverter
     fun toSpecies(value: Int): Species? {
-        return Species.entries.firstOrNull{it.id == value}
+        return Species.entries.firstOrNull { it.id == value }
     }
 
     @TypeConverter
@@ -39,7 +40,7 @@ class Converters {
 
     @TypeConverter
     fun toActionType(value: Int): ActionType? {
-        return ActionType.entries.firstOrNull{it.id == value}
+        return ActionType.entries.firstOrNull { it.id == value }
     }
 
     @TypeConverter
@@ -49,7 +50,7 @@ class Converters {
 
     @TypeConverter
     fun toMagicSchool(value: Int): MagicSchool? {
-        return MagicSchool.entries.firstOrNull{it.id == value}
+        return MagicSchool.entries.firstOrNull { it.id == value }
     }
 
     @TypeConverter
@@ -59,7 +60,7 @@ class Converters {
 
     @TypeConverter
     fun toSkillProficiency(value: Int): SkillProficiency? {
-        return SkillProficiency.entries.firstOrNull{it.id == value}
+        return SkillProficiency.entries.firstOrNull { it.id == value }
     }
 
     @TypeConverter
@@ -67,4 +68,43 @@ class Converters {
         return value.id
     }
 
+    @TypeConverter
+    fun toStat(value: Int): Stat? {
+        return Stat.entries.firstOrNull { it.id == value }
+    }
+
+    @TypeConverter
+    fun fromStat(value: Stat): Int {
+        return value.id
+    }
+
+    @TypeConverter
+    fun toModifierType(value: Int): ModifierType? {
+        return ModifierType.entries.firstOrNull { it.id == value }
+    }
+
+    @TypeConverter
+    fun fromModifierType(value: ModifierType): Int {
+        return value.id
+    }
+
+    @TypeConverter
+    fun toFeatureLinkType(value: Int): FeatureLinkType? {
+        return FeatureLinkType.entries.firstOrNull { it.id == value }
+    }
+
+    @TypeConverter
+    fun fromFeatureLinkType(value: FeatureLinkType): Int {
+        return value.id
+    }
+
+    @TypeConverter
+    fun toGameEvent(value: Int): GameEvent? {
+        return GameEvent.entries.firstOrNull { it.id == value }
+    }
+
+    @TypeConverter
+    fun fromGameEvent(value: GameEvent): Int {
+        return value.id
+    }
 }

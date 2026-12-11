@@ -7,7 +7,6 @@ enum class Size(val id: Int) {
     SMALL(1),
     MEDIUM(2),
     LARGE(3)
-
 }
 
 enum class Species(val id: Int) {
@@ -20,7 +19,8 @@ enum class ActionType(val id: Int) {
     ACTION(0),
     BONUS_ACTION(1),
     FREE_ACTION(2),
-    REACTION(3)
+    REACTION(3),
+    PASSIVE(4)
 }
 
 enum class MagicSchool(val id: Int) {
@@ -38,6 +38,51 @@ enum class SkillProficiency(val id: Int, val sign: String){
     NONE(0, "-"),
     PROFICIENT(1, "B"),
     EXPERTISE(2, "E")
+}
+
+enum class Stat(val id: Int) {
+    ARMOR_CLASS(0),
+    SPEED(1),
+    MAX_HEALTH(2),
+    STRENGTH(3),
+    DEXTERITY(4),
+    CONSTITUTION(5),
+    INTELLIGENCE(6),
+    WISDOM(7),
+    CHARISMA(8),
+    ATTACK_ROLLS(9),
+    SAVING_THROWS(10),
+    ABILITY_CHECKS(11)
+}
+
+enum class ModifierType(val id: Int) {
+    FLAT(0),          // +/- a value (e.g. +2 AC)
+    SET(1),           // sets the value (e.g. speed = 0)
+    MULTIPLY(2),      // multiplier (e.g. speed x0.5)
+    ADVANTAGE(3),
+    DISADVANTAGE(4)
+}
+
+enum class FeatureLinkType(val id: Int) {
+    ACTIVATES(0),  // using the trigger feature (or the event) switches the target on
+    REQUIRES(1)    // the target can be used only while the trigger feature is on
+}
+
+enum class GameEvent(val id: Int) {
+    INITIATIVE_ROLLED(0),
+    TURN_START(1),
+    TURN_END(2),
+    COMBAT_END(3),
+    SHORT_REST(4),
+    LONG_REST(5),
+    ATTACK_HIT(6),
+    DAMAGE_TAKEN(7)
+}
+
+interface StatModifier {
+    val stat: Stat
+    val type: ModifierType
+    val value: Double?   // null for ADVANTAGE / DISADVANTAGE
 }
 
 //@Entity
@@ -70,7 +115,8 @@ data class CharacterClass(
             childColumns = ["characterClassID"],
             onDelete = ForeignKey.RESTRICT
         )
-    ]
+    ],
+    indices = [Index("characterClassID")]
 )
 data class CharacterSubclass(
     @PrimaryKey(autoGenerate = true) val characterSubclassID: Int,
@@ -85,6 +131,24 @@ data class StatusEffect(
     val description: String?
 )
 
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = StatusEffect::class,
+            parentColumns = ["statusEffectID"],
+            childColumns = ["statusEffectID"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("statusEffectID")]
+)
+data class StatusEffectModifier(
+    @PrimaryKey(autoGenerate = true) val modifierID: Int = 0,
+    val statusEffectID: Int,
+    override val stat: Stat,
+    override val type: ModifierType,
+    override val value: Double? = null
+) : StatModifier
 
 //@Entity
 //data class ActionType(
@@ -111,12 +175,106 @@ data class StatusEffect(
 data class Feature(
     @PrimaryKey(autoGenerate = true) val featureID: Int,
     val name: String,
-    val isPassive: Boolean,
-    val isActive: Boolean,
-    val actionType: ActionType,
+    val actionType: ActionType,   // PASSIVE = can be switched on/off, anything else = used by the player
     val description: String?,
-    val duration: Int?,
-    val instructions: String?
+    val instructions: String?,
+    val trigger: String? = null   // e.g. "When you are hit by an attack"
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = Feature::class,
+            parentColumns = ["featureID"],
+            childColumns = ["featureID"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("featureID")]
+)
+data class FeatureModifier(
+    @PrimaryKey(autoGenerate = true) val modifierID: Int = 0,
+    val featureID: Int,
+    override val stat: Stat,
+    override val type: ModifierType,
+    override val value: Double? = null
+) : StatModifier
+
+// Set exactly one of triggerFeatureID / triggerEvent.
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = Feature::class,
+            parentColumns = ["featureID"],
+            childColumns = ["targetFeatureID"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Feature::class,
+            parentColumns = ["featureID"],
+            childColumns = ["triggerFeatureID"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("targetFeatureID"), Index("triggerFeatureID")]
+)
+data class FeatureLink(
+    @PrimaryKey(autoGenerate = true) val linkID: Int = 0,
+    val type: FeatureLinkType,
+    val targetFeatureID: Int,             // ACTIVATES: feature being switched on, REQUIRES: feature that has the requirement
+    val triggerFeatureID: Int? = null,    // ...when this feature is used (REQUIRES: feature that must be on)
+    val triggerEvent: GameEvent? = null,  // ...or when this event happens (ACTIVATES only)
+    val durationTurns: Int? = null,       // ACTIVATES: turns the target stays on, null = no turn limit
+    val expiresOn: GameEvent? = null      // ACTIVATES: when the target switches off (e.g. TURN_END)
+)
+
+@Entity
+data class Resource(
+    @PrimaryKey(autoGenerate = true) val resourceID: Int = 0,
+    val name: String,
+    val description: String?
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = Resource::class,
+            parentColumns = ["resourceID"],
+            childColumns = ["resourceID"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("resourceID")]
+)
+data class ResourceRecharge(
+    @PrimaryKey(autoGenerate = true) val rechargeID: Int = 0,
+    val resourceID: Int,
+    val event: GameEvent,       // e.g. SHORT_REST, LONG_REST
+    val amount: Int? = null     // null = recharge to full, number = that many points
+)
+
+@Entity(
+    primaryKeys = ["featureID", "resourceID"],
+    foreignKeys = [
+        ForeignKey(
+            entity = Feature::class,
+            parentColumns = ["featureID"],
+            childColumns = ["featureID"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Resource::class,
+            parentColumns = ["resourceID"],
+            childColumns = ["resourceID"],
+            onDelete = ForeignKey.RESTRICT
+        )
+    ],
+    indices = [Index("resourceID")]
+)
+data class FeatureCost(
+    val featureID: Int,
+    val resourceID: Int,
+    val amount: Int = 1
 )
 
 @Entity
@@ -175,7 +333,8 @@ data class Spell(
             childColumns = ["itemID"],
             onDelete = ForeignKey.RESTRICT
         )
-    ]
+    ],
+    indices = [Index("itemID")]
 )
 data class MaterialComponent(
     val spellID: Int,
@@ -241,7 +400,7 @@ data class PlayerCharacter(
     val skillIntimidation: SkillProficiency,
     val skillPerformance: SkillProficiency,
     val skillPersuasion: SkillProficiency,
-    
+
     val savingThrowStrength: Boolean,
     val savingThrowDexterity: Boolean,
     val savingThrowConstitution: Boolean,
@@ -266,8 +425,15 @@ data class PlayerCharacter(
     val maxSpellSlotEight: Int,
     val availableSpellSlotEight: Int,
     val maxSpellSlotNine: Int,
-    val availableSpellSlotNine: Int
-    )
+    val availableSpellSlotNine: Int,
+
+    val copperPieces: Int = 0,
+    val silverPieces: Int = 0,
+    val electrumPieces: Int = 0,
+    val goldPieces: Int = 0,
+    val platinumPieces: Int = 0,
+    val lastPlayedAt: Long? = null
+)
 
 
 @Entity(
@@ -285,7 +451,8 @@ data class PlayerCharacter(
             childColumns = ["statusEffectID"],
             onDelete = ForeignKey.RESTRICT
         )
-    ]
+    ],
+    indices = [Index("statusEffectID")]
 )
 data class PlayerStatusEffects(
     val playerCharacterID: Int,
@@ -294,7 +461,7 @@ data class PlayerStatusEffects(
 )
 
 @Entity(
-    primaryKeys = ["playerCharacterID", "characterClassID", "characterSubclassID"],
+    primaryKeys = ["playerCharacterID", "characterClassID"],
     foreignKeys = [
         ForeignKey(
             entity = PlayerCharacter::class,
@@ -315,11 +482,13 @@ data class PlayerStatusEffects(
             onDelete = ForeignKey.RESTRICT
         ),
 
-    ]
+    ],
+    indices = [Index("characterClassID"),
+        Index("characterSubclassID")]
 )
 data class PlayerCharacterClass(
     val playerCharacterID: Int,
-    val statusEffectID: Int,
+    val characterClassID: Int,
     val characterSubclassID: Int?,
     val level: Int
 )
@@ -331,7 +500,7 @@ data class PlayerCharacterClass(
             entity = PlayerCharacter::class,
             parentColumns = ["playerCharacterID"],
             childColumns = ["playerCharacterID"],
-            onDelete = ForeignKey.RESTRICT
+            onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
             entity = Spell::class,
@@ -339,7 +508,8 @@ data class PlayerCharacterClass(
             childColumns = ["spellID"],
             onDelete = ForeignKey.RESTRICT
         )
-    ]
+    ],
+    indices = [Index("spellID")]
 )
 data class KnownSpells(
     val playerCharacterID: Int,
@@ -362,7 +532,8 @@ data class KnownSpells(
             childColumns = ["itemID"],
             onDelete = ForeignKey.RESTRICT
         )
-    ]
+    ],
+    indices = [Index("itemID")]
 )
 data class PlayerInventory(
     val playerCharacterID: Int,
@@ -371,7 +542,6 @@ data class PlayerInventory(
 )
 
 @Entity(
-    primaryKeys = ["playerCharacterID", "featureID"],
     foreignKeys = [
         ForeignKey(
             entity = PlayerCharacter::class,
@@ -385,13 +555,46 @@ data class PlayerInventory(
             childColumns = ["featureID"],
             onDelete = ForeignKey.RESTRICT
         )
+    ],
+    indices = [
+        Index(value = ["playerCharacterID", "featureID"], unique = true),
+        Index("featureID")
     ]
 )
-data class PlayerFeatures(
+data class PlayerFeature(
+    @PrimaryKey(autoGenerate = true) val playerFeatureID: Int = 0,
     val playerCharacterID: Int,
     val featureID: Int,
-    val useLimit: Int,
-    val usesLeft: Int,
-    val source: String?
+    val isOn: Boolean,                    // PASSIVE: switched by the player, states: set by ACTIVATES links
+    val turnsLeft: Int? = null,           // counted down on TURN_END, null = no turn limit
+    val expiresOn: GameEvent? = null,     // event that switches it off (copied from the link)
+    val note: String? = null
 )
 
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = PlayerCharacter::class,
+            parentColumns = ["playerCharacterID"],
+            childColumns = ["playerCharacterID"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Resource::class,
+            parentColumns = ["resourceID"],
+            childColumns = ["resourceID"],
+            onDelete = ForeignKey.RESTRICT
+        )
+    ],
+    indices = [
+        Index(value = ["playerCharacterID", "resourceID"], unique = true),
+        Index("resourceID")
+    ]
+)
+data class PlayerResource(
+    @PrimaryKey(autoGenerate = true) val playerResourceID: Int = 0,
+    val playerCharacterID: Int,
+    val resourceID: Int,
+    val max: Int,
+    val current: Int
+)
