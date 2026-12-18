@@ -28,17 +28,9 @@ import com.example.actionsanddragons.database.daos.*
         PlayerFeature::class,
         PlayerResource::class
     ],
-    version = 3   // 2 -> 3: monety i lastPlayedAt w PlayerCharacter
+    version = 3
 )
 @TypeConverters(Converters::class)
 abstract class ApplicationDatabase : RoomDatabase() {
     abstract fun playerCharacterDao(): PlayerCharacterDao
-    abstract fun statusEffectDao(): StatusEffectDao
-    abstract fun itemDao(): ItemDao
-    abstract fun featureDao(): FeatureDao
-    abstract fun spellDao(): SpellDao
-    abstract fun resourceDao(): ResourceDao
-    abstract fun playerFeatureDao(): PlayerFeatureDao
-    abstract fun playerSpellDao(): PlayerSpellDao
-    abstract fun playerInventoryDao(): PlayerInventoryDao
 }
