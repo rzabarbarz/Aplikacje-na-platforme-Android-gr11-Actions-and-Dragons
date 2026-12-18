@@ -15,12 +15,12 @@ enum class Species(val id: Int) {
     GNOME(2)
 }
 
-enum class ActionType(val id: Int) {
-    ACTION(0),
-    BONUS_ACTION(1),
-    FREE_ACTION(2),
-    REACTION(3),
-    PASSIVE(4)
+enum class ActionType(val id: Int, val symbol: String) {
+    ACTION(0, "A"),
+    BONUS_ACTION(1, "B"),
+    FREE_ACTION(2, "F"),
+    REACTION(3, "R"),
+    PASSIVE(4, "P")
 }
 
 enum class MagicSchool(val id: Int) {

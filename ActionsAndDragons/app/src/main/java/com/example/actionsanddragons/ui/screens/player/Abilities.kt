@@ -96,6 +96,7 @@ private fun SkillProficiencyPreview() {
     }
 }
 
+// TODO: put this into a separate package
 @Composable
 fun SkillInfoButton(
     onClick: () -> Unit,

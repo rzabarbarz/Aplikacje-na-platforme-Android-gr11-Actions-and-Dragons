@@ -3,7 +3,7 @@ package com.example.actionsanddragons.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.actionsanddragons.database.daos.*
+
 
 @Database(
     entities = [
@@ -33,4 +33,12 @@ import com.example.actionsanddragons.database.daos.*
 @TypeConverters(Converters::class)
 abstract class ApplicationDatabase : RoomDatabase() {
     abstract fun playerCharacterDao(): PlayerCharacterDao
+    abstract fun statusEffectDao(): StatusEffectDao
+    abstract fun itemDao(): ItemDao
+    abstract fun featureDao(): FeatureDao
+    abstract fun spellDao(): SpellDao
+    abstract fun resourceDao(): ResourceDao
+    abstract fun playerFeatureDao(): PlayerFeatureDao
+    abstract fun playerSpellDao(): PlayerSpellDao
+    abstract fun playerInventoryDao(): PlayerInventoryDao
 }

@@ -12,18 +12,30 @@ data class ExtraColors(
     val abilityPrimary: Color,
     val abilitySecondary: Color,
     val abilityTertiary: Color,
+
+    val spellPrimary: Color, // ourple
+    val spellSecondary: Color, // white
+    val spellTertiary: Color // pink
 )
 
 val LightExtraColors = ExtraColors(
     abilityPrimary = Color.DarkGray,
     abilitySecondary = Color.LightGray,
-    abilityTertiary = Color.White
+    abilityTertiary = Color.White,
+
+    spellPrimary = Color(182, 39, 229),
+    spellSecondary = Color.White,
+    spellTertiary = Color(235, 174, 255)
 )
 
 val DarkExtraColors = ExtraColors(
     abilityPrimary = Color.DarkGray,
     abilitySecondary = Color.LightGray,
-    abilityTertiary = Color.White
+    abilityTertiary = Color.White,
+
+    spellPrimary = Color(182, 39, 229),
+    spellSecondary = Color.White,
+    spellTertiary = Color(235, 174, 255)
 )
 
 val LocalExtraColors = staticCompositionLocalOf<ExtraColors> {
